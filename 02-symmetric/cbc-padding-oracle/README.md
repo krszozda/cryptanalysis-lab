@@ -1,33 +1,34 @@
 # Padding oracle (CBC)
 
-**Klasa:** wyciek przez komunikat błędu — odszyfrowanie całego tekstu **bez
-klucza**, mając tylko odpowiedź „padding poprawny / niepoprawny".
+**Class:** leak via an error signal — decrypting the entire plaintext **without
+the key**, given only a "padding valid / invalid" response.
 
-## Dlaczego działa
+## Why it works
 
-W trybie CBC deszyfracja to:
+In CBC mode, decryption is:
 
 ```
 P[i] = D(C[i]) XOR C[i-1]
 ```
 
-Jeśli serwer po deszyfracji sprawdza padding (PKCS#7) i **różnie reaguje** na
-zły padding (wyjątek, inny kod błędu, inny czas), dostajemy „wyrocznię".
-Atakujący manipuluje bajtami poprzedniego bloku `C[i-1]` i obserwuje, kiedy
-padding staje się poprawny. To zdradza `D(C[i])` bajt po bajcie, a stąd
-`P[i] = D(C[i]) XOR (prawdziwy C[i-1])`.
+If, after decryption, the server checks the padding (PKCS#7) and **reacts
+differently** to bad padding (an exception, a different error code, a different
+response time), we get an "oracle". The attacker manipulates the bytes of the
+previous block `C[i-1]` and observes when the padding becomes valid. That
+reveals `D(C[i])` byte by byte, and from there
+`P[i] = D(C[i]) XOR (real C[i-1])`.
 
-Ani razu nie potrzebujemy klucza. Wystarczy, że serwer zdradza poprawność
-paddingu. Klasyczny atak Vaudenaya (2002), realnie: POODLE, Lucky13, wiele API.
+We never need the key. It's enough that the server reveals padding validity.
+The classic Vaudenay attack (2002); in the wild: POODLE, Lucky13, many APIs.
 
-## Obrona
+## Defense
 
-Encrypt-then-MAC i weryfikacja MAC **przed** deszyfracją; jednolite błędy;
-AEAD (AES-GCM). Nigdy nie zdradzaj, czy problem był w paddingu.
+Encrypt-then-MAC and verify the MAC **before** decryption; uniform errors;
+AEAD (AES-GCM). Never reveal whether the problem was in the padding.
 
-## Uruchomienie
+## Running
 
 ```bash
-pip install pycryptodome   # albo uzyj ../../.venv
-python solve.py            # odzyskuje tekst jawny przez wyrocznie
+pip install pycryptodome   # or use ../../.venv
+python solve.py            # recovers the plaintext via the oracle
 ```

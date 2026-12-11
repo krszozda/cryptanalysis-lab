@@ -1,4 +1,4 @@
-"""'Serwer' AES-CBC, który zdradza poprawność paddingu PKCS#7 (wyrocznia)."""
+"""An AES-CBC 'server' that leaks PKCS#7 padding validity (the oracle)."""
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import pad, unpad
 import os
@@ -16,9 +16,9 @@ def encrypt() -> bytes:
 
 
 def padding_oracle(ciphertext: bytes) -> bool:
-    """Wyrocznia: True jesli padding po deszyfracji jest poprawny.
+    """Oracle: True if the padding after decryption is valid.
 
-    To jest ten wyciek — prawdziwy serwer nie powinien tego ujawniac.
+    This is the leak — a real server should never reveal this.
     """
     iv, ct = ciphertext[:BLOCK], ciphertext[BLOCK:]
     cipher = AES.new(KEY, AES.MODE_CBC, iv)
@@ -31,5 +31,5 @@ def padding_oracle(ciphertext: bytes) -> bool:
 
 if __name__ == "__main__":
     ct = encrypt()
-    print("szyfrogram (IV||C):", ct.hex())
-    print("wyrocznia dziala:", padding_oracle(ct))
+    print("ciphertext (IV||C):", ct.hex())
+    print("oracle works:", padding_oracle(ct))

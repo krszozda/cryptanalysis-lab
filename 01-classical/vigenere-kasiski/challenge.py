@@ -1,4 +1,4 @@
-"""Generuje szyfrogram Vigenère. Zadanie: odzyskać klucz i tekst jawny."""
+"""Generates a Vigenere ciphertext. Task: recover the key and plaintext."""
 
 PLAINTEXT = (
     "the art of breaking a cipher is really the art of finding the mistake "

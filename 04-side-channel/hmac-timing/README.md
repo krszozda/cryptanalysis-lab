@@ -1,29 +1,29 @@
-# Timing attack na porównanie MAC
+# Timing attack on MAC comparison
 
-**Klasa:** side-channel — klucz/token wycieka przez **czas** wykonania, nie
-przez dane.
+**Class:** side channel — a key/token leaks via execution **time**, not via the
+data.
 
-## Dlaczego działa
+## Why it works
 
-Naiwne porównanie bajt po bajcie (jak `==` na stringach w większości języków)
-**kończy się na pierwszej różnicy**. Czas zależy więc od tego, ile
-początkowych bajtów się zgadza. Atakujący, zgadując tag bajt po bajcie i
-mierząc czas odpowiedzi serwera, odgaduje poprawny MAC/token bez znajomości
-klucza — bajt, który trwa odrobinę dłużej, jest poprawny.
+A naive byte-by-byte comparison (like `==` on strings in most languages)
+**stops at the first difference**. So the time depends on how many leading
+bytes match. The attacker, guessing the tag byte by byte and measuring the
+server's response time, recovers the correct MAC/token without knowing the
+key — the byte that takes slightly longer is the correct one.
 
-To realny atak (np. Keyczar 2009, wiele API z `hmac == user_input`).
+This is a real attack (e.g. Keyczar 2009, many APIs doing `hmac == user_input`).
 
-## Obrona
+## Defense
 
-Porównanie **stałoczasowe**: `hmac.compare_digest()` w Pythonie,
-`crypto/subtle.ConstantTimeCompare` w Go. Zawsze przejrzyj wszystkie bajty.
+**Constant-time** comparison: `hmac.compare_digest()` in Python,
+`crypto/subtle.ConstantTimeCompare` in Go. Always scan all bytes.
 
-## Uruchomienie
+## Running
 
 ```bash
-python challenge.py   # "serwer" z podatnym, wolnym porownaniem
-python solve.py       # odgaduje tag bajt po bajcie mierzac czas
+python challenge.py   # a "server" with a vulnerable, slow comparison
+python solve.py       # recovers the tag byte by byte by measuring time
 ```
 
-Uwaga: timing na zwykłym PC jest zaszumiony — challenge sztucznie wzmacnia
-różnicę (`sleep` per bajt), żeby atak był powtarzalny dydaktycznie.
+Note: timing on an ordinary PC is noisy — the challenge artificially amplifies
+the difference (`sleep` per byte) so the attack is reproducible for teaching.

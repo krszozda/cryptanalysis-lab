@@ -1,4 +1,4 @@
-"""Odzyskuje klucz prywatny z dwóch podpisów o tym samym r (powtórzony k)."""
+"""Recovers the private key from two signatures sharing r (reused k)."""
 from ecdsa import SECP256k1
 from challenge import get_challenge
 
@@ -19,12 +19,12 @@ def recover_private_key(z1, s1, z2, s2, r):
 
 if __name__ == "__main__":
     c = get_challenge()
-    assert c["r1"] == c["r2"], "r musi byc takie samo"
+    assert c["r1"] == c["r2"], "r must be the same"
     r = c["r1"]
 
     k, d = recover_private_key(c["z1"], c["s1"], c["z2"], c["s2"], r)
 
-    print(f"[+] odzyskany nonce k:        {hex(k)}")
-    print(f"[+] odzyskany klucz prywatny: {hex(d)}")
-    assert d == c["_d"], "klucz sie nie zgadza!"
-    print("[+] OK — klucz prywatny wyliczony z 2 podpisow, bez bruteforce")
+    print(f"[+] recovered nonce k:   {hex(k)}")
+    print(f"[+] recovered private key: {hex(d)}")
+    assert d == c["_d"], "the key does not match!"
+    print("[+] OK — private key computed from 2 signatures, no brute force")

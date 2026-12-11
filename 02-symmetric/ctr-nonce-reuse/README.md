@@ -1,33 +1,33 @@
-# Powtórzony nonce w trybie strumieniowym (CTR)
+# Nonce reuse in a stream mode (CTR)
 
-**Klasa:** katastrofalny błąd implementacji — najczęstszy realny atak na
-poprawny szyfr blokowy.
+**Class:** catastrophic implementation error — the most common real-world
+attack on a correct block cipher.
 
-## Dlaczego działa
+## Why it works
 
-Tryby strumieniowe (CTR, GCM, a także szyfry jak RC4/ChaCha) szyfrują tak:
+Stream modes (CTR, GCM, and stream ciphers like RC4/ChaCha) encrypt like this:
 
 ```
 ciphertext = plaintext XOR keystream(key, nonce)
 ```
 
-Keystream zależy **tylko** od klucza i nonce. Jeśli ten sam `(key, nonce)`
-użyjemy dwa razy, dostajemy ten sam keystream. Wtedy:
+The keystream depends **only** on the key and nonce. If the same `(key, nonce)`
+is used twice, we get the same keystream. Then:
 
 ```
 C1 XOR C2 = (P1 XOR KS) XOR (P2 XOR KS) = P1 XOR P2
 ```
 
-Keystream znika. Zostaje XOR dwóch tekstów jawnych — a to łamie się
-analizą (crib-dragging) lub, jeśli znamy jeden z tekstów, natychmiast:
-`P2 = (C1 XOR C2) XOR P1`.
+The keystream cancels out. What remains is the XOR of two plaintexts — which is
+broken by analysis (crib-dragging) or, if we know one of the plaintexts,
+immediately: `P2 = (C1 XOR C2) XOR P1`.
 
-To nie jest słabość AES. To słabość użycia AES ze stałym nonce.
+This is not a weakness of AES. It's a weakness of using AES with a fixed nonce.
 
-## Uruchomienie
+## Running
 
 ```bash
 pip install pycryptodome
-python challenge.py   # dwa szyfrogramy z tym samym nonce
-python solve.py       # odzyskuje drugi tekst znając fragment pierwszego
+python challenge.py   # two ciphertexts under the same nonce
+python solve.py       # recovers the second plaintext given part of the first
 ```

@@ -1,11 +1,11 @@
-"""Hashuje hasło niesolonym SHA-256 (błąd). Czysty Python."""
+"""Hashes a password with unsalted SHA-256 (the bug). Pure Python."""
 import hashlib
 
-# hasło "wyciekłe" w bazie — tylko jego hash jest jawny
+# the "leaked" password from a database — only its hash is public
 _PASSWORD = "Summer2024!"
 
 LEAKED_HASH = hashlib.sha256(_PASSWORD.encode()).hexdigest()
 
 
 if __name__ == "__main__":
-    print(f"wyciekly hash (sha256, bez soli): {LEAKED_HASH}")
+    print(f"leaked hash (sha256, no salt): {LEAKED_HASH}")

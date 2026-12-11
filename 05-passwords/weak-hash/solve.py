@@ -1,4 +1,4 @@
-"""Łamie niesolony SHA-256 słownikiem + prostymi regułami mutacji."""
+"""Cracks an unsalted SHA-256 with a dictionary + simple mutation rules."""
 import hashlib
 import itertools
 from challenge import LEAKED_HASH
@@ -26,6 +26,6 @@ def crack(target_hash: str):
 
 if __name__ == "__main__":
     found = crack(LEAKED_HASH)
-    print(f"[+] zlamane haslo: {found}")
-    assert found == "Summer2024!", "nie zgadza sie"
-    print("[+] OK — szybki niesolony hash padl w ulamku sekundy")
+    print(f"[+] cracked password: {found}")
+    assert found == "Summer2024!", "does not match"
+    print("[+] OK — the fast unsalted hash fell in a fraction of a second")

@@ -1,54 +1,56 @@
-# ECDSA — odzyskanie klucza prywatnego z powtórzonego nonce (secp256k1)
+# ECDSA — recovering the private key from a reused nonce (secp256k1)
 
-**Klasa:** realny błąd, który opróżniał portfele Bitcoin/Ethereum oraz złamał
-podpis firmware'u PlayStation 3.
+**Class:** a real bug that has drained Bitcoin/Ethereum wallets and broke the
+PlayStation 3 firmware signature.
 
-> ⚠️ To **nie** jest złamanie kryptografii Bitcoina. ECDSA na secp256k1 jest
-> bezpieczny. Tu łamiemy **błędną implementację**: podpisanie dwóch różnych
-> wiadomości tym samym losowym `k`. Challenge działa na **własnym, lokalnie
-> wygenerowanym** kluczu. Nie dotykaj cudzych portfeli — to kradzież, nie nauka.
+> ⚠️ This is **not** breaking Bitcoin's cryptography. ECDSA on secp256k1 is
+> secure. Here we break a **faulty implementation**: signing two different
+> messages with the same random `k`. The challenge runs on a **locally
+> generated** key of your own. Don't touch anyone else's wallet — that's
+> theft, not learning.
 
-## Dlaczego działa
+## Why it works
 
-Podpis ECDSA wiadomości o haszu `z`:
+An ECDSA signature of a message with hash `z`:
 
 ```
 r = (k · G).x   mod n
 s = k⁻¹ · (z + r · d)   mod n
 ```
 
-gdzie `d` to klucz prywatny, `k` to jednorazowy losowy nonce, `n` to rząd
-krzywej. Bezpieczeństwo **całkowicie** zależy od tego, że `k` jest losowy i
-nieznany. Jeśli podpiszemy dwie różne wiadomości `z1 ≠ z2` tym samym `k`:
+where `d` is the private key, `k` is a one-time random nonce, and `n` is the
+curve order. Security depends **entirely** on `k` being random and unknown. If
+we sign two different messages `z1 ≠ z2` with the same `k`:
 
 ```
-r jest identyczne w obu podpisach  (bo r zależy tylko od k)
+r is identical in both signatures  (because r depends only on k)
 s1 = k⁻¹(z1 + r·d)
 s2 = k⁻¹(z2 + r·d)
 ```
 
-Odejmujemy i wyliczamy `k`, a potem `d`:
+Subtract and solve for `k`, then `d`:
 
 ```
 k = (z1 − z2) · (s1 − s2)⁻¹        mod n
 d = (s1·k − z1) · r⁻¹              mod n
 ```
 
-Dwa podpisy z tym samym `r` = koniec. Klucz prywatny wypada z algebry.
+Two signatures with the same `r` = game over. The private key falls out of the
+algebra.
 
-To dokładnie ten błąd pozwolił wyciągnąć klucz podpisujący PS3 (Sony używało
-stałego `k`) i opróżnił portfele Bitcoin, gdzie słaby RNG powtarzał `k`.
+This is exactly the bug that extracted the PS3 signing key (Sony used a fixed
+`k`) and drained Bitcoin wallets where a weak RNG repeated `k`.
 
-## Uruchomienie
+## Defense
+
+Use a **deterministic nonce** per RFC 6979 (`k = HMAC(d, z)`), which never
+repeats for different messages and doesn't depend on the RNG. Every serious
+library does this (libsecp256k1 in Bitcoin Core).
+
+## Running
 
 ```bash
 pip install ecdsa
-python challenge.py   # generuje klucz, podpisuje 2 wiadomości tym samym k
-python solve.py       # odzyskuje klucz prywatny z 2 podpisów
+python challenge.py   # generates a key, signs 2 messages with the same k
+python solve.py       # recovers the private key from the 2 signatures
 ```
-
-## Obrona
-
-Używaj **deterministycznego nonce** wg RFC 6979 (`k = HMAC(d, z)`), który
-nigdy się nie powtarza dla różnych wiadomości i nie zależy od RNG. Robi tak
-każda poważna biblioteka (libsecp256k1 w Bitcoin Core).

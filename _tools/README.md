@@ -1,7 +1,6 @@
 # _tools
 
-Miejsce na współdzielone narzędzia używane przez wiele challenge'y
-(np. crib-dragging, konwersje baz, helpery do ułamków łańcuchowych,
-szybkie bruteforce'y w Rust/Go).
+A place for shared utilities used by multiple challenges (e.g. crib-dragging,
+base conversions, continued-fraction helpers, fast brute-forcers in Rust/Go).
 
-Na razie puste — dokładamy w miarę potrzeb.
+Empty for now — added as needed.

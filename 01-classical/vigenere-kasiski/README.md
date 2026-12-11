@@ -1,24 +1,23 @@
-# Vigenère — Kasiski + indeks koincydencji
+# Vigenère — Kasiski + index of coincidence
 
-**Klasa:** kryptanaliza statystyczna szyfru polialfabetycznego.
+**Class:** statistical cryptanalysis of a polyalphabetic cipher.
 
-## Dlaczego działa
+## Why it works
 
-Vigenère to szyfr Cezara z kluczem powtarzanym cyklicznie. Jeśli znamy
-długość klucza `L`, to co `L`-ta litera jest szyfrowana tym samym
-przesunięciem — czyli rozpada się na `L` niezależnych szyfrów Cezara, a każdy
-łamiemy analizą częstości liter.
+Vigenère is a Caesar cipher with a key repeated cyclically. If we know the key
+length `L`, then every `L`-th letter is encrypted with the same shift — so it
+decomposes into `L` independent Caesar ciphers, each broken by letter-frequency
+analysis.
 
-Długość klucza znajdujemy na dwa sposoby:
-- **test Kasiskiego** — powtarzające się ciągi w szyfrogramie pojawiają się w
-  odległościach będących wielokrotnością `L`; NWD tych odległości zdradza `L`,
-- **indeks koincydencji (IC)** — dla prawidłowego `L` kolumny mają IC bliski
-  wartości dla języka naturalnego (~0.065 dla angielskiego), a nie ~0.038
-  (losowy).
+We find the key length two ways:
+- **Kasiski examination** — repeated substrings in the ciphertext appear at
+  distances that are multiples of `L`; the GCD of those distances reveals `L`,
+- **index of coincidence (IC)** — for the correct `L` the columns have an IC
+  close to that of natural language (~0.065 for English), not ~0.038 (random).
 
-## Uruchomienie
+## Running
 
 ```bash
-python challenge.py   # wypisuje szyfrogram
-python solve.py       # odzyskuje klucz i tekst jawny
+python challenge.py   # prints the ciphertext
+python solve.py       # recovers the key and plaintext
 ```

@@ -1,20 +1,20 @@
-# RSA — atak Wienera (zbyt mały wykładnik prywatny d)
+# RSA — Wiener's attack (private exponent d too small)
 
-**Klasa:** matematyczny atak na RSA ze złym doborem parametrów.
+**Class:** mathematical attack on RSA with a poor parameter choice.
 
-## Dlaczego działa
+## Why it works
 
-Jeśli wykładnik prywatny `d` jest mały (`d < N^0.25 / 3`), to ułamek `e/N`
-jest bardzo bliski `k/d` dla pewnego `k`. **Rozwinięcie w ułamek łańcuchowy**
-`e/N` zawiera `k/d` jako jeden ze swoich zbieżników (convergents). Testujemy
-kolejne zbieżniki — dla właściwego odzyskujemy `d`.
+If the private exponent `d` is small (`d < N^0.25 / 3`), then the fraction
+`e/N` is very close to `k/d` for some `k`. The **continued-fraction expansion**
+of `e/N` contains `k/d` as one of its convergents. We test successive
+convergents — for the right one we recover `d`.
 
-Ludzie wybierają małe `d`, żeby przyspieszyć deszyfrację. To pułapka:
-mały `d` = złamane RSA niezależnie od wielkości `N`.
+People pick a small `d` to speed up decryption. That's a trap: a small `d`
+means broken RSA regardless of how large `N` is.
 
-## Uruchomienie
+## Running
 
 ```bash
-python challenge.py   # publikuje (N, e) z malym d
-python solve.py       # odzyskuje d z ulamka lancuchowego e/N
+python challenge.py   # publishes (N, e) with a small d
+python solve.py       # recovers d from the continued fraction of e/N
 ```

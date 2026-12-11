@@ -1,16 +1,16 @@
-"""Szyfruje dwie wiadomości AES-CTR z TYM SAMYM nonce (błąd)."""
+"""Encrypts two messages with AES-CTR under the SAME nonce (the bug)."""
 from Crypto.Cipher import AES
 import os
 
 KEY = os.urandom(16)
-NONCE = os.urandom(8)  # ustalony raz i — błędnie — użyty dwa razy
+NONCE = os.urandom(8)  # fixed once and — wrongly — used twice
 
 MSG1 = b"meet me at the old bridge at noon, bring the documents please"
 MSG2 = b"the password for the vault is correcthorsebatterystaple okay?"
 
 
 def encrypt(msg: bytes) -> bytes:
-    # ten sam nonce dla obu wywolan == katastrofa
+    # the same nonce for both calls == catastrophe
     cipher = AES.new(KEY, AES.MODE_CTR, nonce=NONCE)
     return cipher.encrypt(msg)
 

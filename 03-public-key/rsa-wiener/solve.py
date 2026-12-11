@@ -1,10 +1,10 @@
-"""Atak Wienera: odzyskuje d z ułamka łańcuchowego e/N. Czysty Python."""
+"""Wiener's attack: recovers d from the continued fraction of e/N. Pure Python."""
 from challenge import get_challenge
 import math
 
 
 def continued_fraction(e, N):
-    """Rozwiniecie e/N w ulamek lancuchowy."""
+    """Continued-fraction expansion of e/N."""
     cf = []
     while N:
         cf.append(e // N)
@@ -13,7 +13,7 @@ def continued_fraction(e, N):
 
 
 def convergents(cf):
-    """Kolejne zbiezniki (licznik, mianownik)."""
+    """Successive convergents (numerator, denominator)."""
     num0, den0 = 1, 0
     num1, den1 = cf[0], 1
     yield num1, den1
@@ -29,11 +29,11 @@ def wiener_attack(e, N):
     for k, d in convergents(continued_fraction(e, N)):
         if k == 0:
             continue
-        # phi = (e*d - 1) / k  musi byc liczba calkowita
+        # phi = (e*d - 1) / k  must be an integer
         if (e * d - 1) % k != 0:
             continue
         phi = (e * d - 1) // k
-        # sprawdz, czy p,q sa pierwiastkami x^2 - (N-phi+1)x + N
+        # check whether p,q are roots of x^2 - (N-phi+1)x + N
         b = N - phi + 1
         disc = b * b - 4 * N
         if disc < 0:
@@ -47,6 +47,6 @@ def wiener_attack(e, N):
 if __name__ == "__main__":
     c = get_challenge()
     d = wiener_attack(c["e"], c["N"])
-    print(f"[+] odzyskany d: {d}")
-    assert d == c["_d"], "nie zgadza sie"
-    print("[+] OK — maly d zlamany ulamkiem lancuchowym, bez faktoryzacji N")
+    print(f"[+] recovered d: {d}")
+    assert d == c["_d"], "does not match"
+    print("[+] OK — small d broken via continued fraction, without factoring N")

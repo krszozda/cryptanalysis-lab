@@ -1,4 +1,4 @@
-"""Buduje klucz RSA z celowo małym d (podatny na atak Wienera). Czysty Python."""
+"""Builds an RSA key with a deliberately small d (Wiener-vulnerable). Pure Python."""
 import random
 
 
@@ -37,7 +37,7 @@ def get_challenge():
     p, q = gen_prime(512), gen_prime(512)
     N = p * q
     phi = (p - 1) * (q - 1)
-    # mały d (podatny): d < N^0.25 / 3
+    # small (vulnerable) d: d < N^0.25 / 3
     while True:
         d = random.getrandbits(100) | 1
         if pow(d, -1, phi):
