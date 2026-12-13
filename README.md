@@ -21,7 +21,7 @@ Nothing depends on external, third-party systems.
 | Cat | What | Examples |
 |-----|------|----------|
 | `01-classical`   | historical ciphers             | Vigenère (Kasiski, index of coincidence) |
-| `02-symmetric`   | modern block ciphers & modes   | nonce reuse in CTR, padding oracle (CBC) |
+| `02-symmetric`   | modern block ciphers & modes   | nonce reuse in CTR, crib-dragging a two-time pad, padding oracle (CBC) |
 | `03-public-key`  | RSA / ECC                      | Wiener's attack (small `d`) |
 | `04-side-channel`| leaks via time/memory          | timing attack on HMAC comparison |
 | `05-passwords`   | password hashes                | cracking a weak, unsalted hash |
